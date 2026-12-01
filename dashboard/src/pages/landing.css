@@ -1,0 +1,140 @@
+/* Landing page only. Editorial scale: big quiet type, generous space, one accent.
+   Lives in Tailwind's `components` layer so utility classes can still override it;
+   the order statement repeats Tailwind's, so it holds even if this file loads first. */
+@layer theme, base, components, utilities;
+@layer components {
+.lp {
+  --lp-display: "Figtree Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--lp-display);
+  font-feature-settings: normal;
+}
+.lp-h1 {
+  font-size: clamp(2.75rem, 4.6vw + 1.25rem, 5.5rem);
+  font-weight: 450;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.lp-h2 {
+  font-size: clamp(2rem, 1.6vw + 1.4rem, 2.65rem);
+  font-weight: 450;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.lp-lede {
+  font-size: 1.09rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+/* Sized to its container so "CodeTracker" + caret spans the column exactly. */
+.lp-wordmark-wrap {
+  container-type: inline-size;
+}
+.lp-wordmark {
+  font-size: 18.9cqi;
+  font-weight: 500;
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+}
+
+/* Pills: the only button shape on this page. */
+.lp-pill {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition-property: transform, background-color, border-color, color;
+  transition-duration: var(--dur-press), var(--dur-hover), var(--dur-hover), var(--dur-hover);
+  transition-timing-function: var(--ease-out), ease, ease, ease;
+}
+.lp-pill:active {
+  transform: scale(0.97);
+}
+.lp-pill-ink {
+  background: var(--text-primary);
+  color: var(--bg);
+}
+.lp-pill-line {
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lp-pill-ink:hover {
+    background: color-mix(in oklch, var(--text-primary) 86%, var(--bg));
+  }
+  .lp-pill-line:hover {
+    background: var(--surface-2);
+  }
+}
+
+/* The typing caret: Pip's I-beam, in brand blue. */
+.lp-caret {
+  display: inline-block;
+  width: 0.09em;
+  height: 0.86em;
+  margin-left: 0.06em;
+  transform: translateY(0.1em);
+  border-radius: 1px;
+  background: linear-gradient(180deg, var(--accent) 0%, #7cc4ff 55%, var(--series-3) 100%);
+}
+.lp-caret[data-done="true"] {
+  animation: caret 1.06s steps(1) infinite;
+}
+
+/* Late content (hero CTAs) arrives once the headline finishes typing. */
+.lp-late {
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-out);
+}
+.lp-late[data-show="false"] {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* Crossfade between showcase views and sticky feature copy (state change). */
+.lp-fade {
+  transition: opacity 240ms var(--ease-out);
+}
+
+/* Horizontal carousel track. */
+.lp-track {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.lp-track::-webkit-scrollbar {
+  display: none;
+}
+.lp-track > * {
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-late,
+  .lp-fade {
+    transition: none;
+  }
+  .lp-late[data-show="false"] {
+    transform: none;
+  }
+  .lp-caret[data-done="true"] {
+    animation: none;
+  }
+  .lp-track {
+    scroll-behavior: auto;
+  }
+}
+} /* @layer components */
+
+/* Pip on an inverted panel takes the opposite outline (unlayered, to win over pip.css). */
+.lp-inverse .pip {
+  --pip-line: #ece6d6;
+}
+@media (prefers-color-scheme: dark) {
+  .lp-inverse .pip {
+    --pip-line: #15151a;
+  }
+}

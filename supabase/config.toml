@@ -1,0 +1,7 @@
+# Supabase CLI config (optional — the project is currently managed through the
+# Supabase MCP tools). Project ref: kchojhxabunkbhljvwnm
+project_id = "vscode-tracker"
+
+[functions.ingest]
+# The function authenticates its own `vst_…` API tokens, not Supabase JWTs.
+verify_jwt = false

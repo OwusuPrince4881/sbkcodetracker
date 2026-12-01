@@ -1,0 +1,355 @@
+/* Pip — SBK CodeTracker's mascot. All motion is transform/opacity CSS loops
+   (predetermined, compositor-friendly). Pivots are set in SVG user space. */
+
+.pip {
+  --pip-ink: #15151a; /* pupils: always dark */
+  --pip-line: #15151a; /* outlines */
+  overflow: visible;
+}
+@media (prefers-color-scheme: dark) {
+  .pip {
+    --pip-line: #ece6d6; /* cream sticker line, readable on dark surfaces */
+  }
+}
+.pip * {
+  transform-box: view-box;
+}
+
+/* Default visibility of expression parts; states toggle them below. */
+.pip .eyes-sleep,
+.pip .eyes-happy,
+.pip .mouth-open,
+.pip .mouth-o,
+.pip .fx {
+  opacity: 0;
+}
+
+/* ── idle: breathe-bob + blink ─────────────────────────────────────────── */
+@keyframes pip-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes pip-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes pip-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.18;
+  }
+  50% {
+    transform: scaleX(0.9);
+    opacity: 0.12;
+  }
+}
+.pip .body {
+  transform-origin: 100px 200px;
+  animation: pip-bob 2.6s ease-in-out infinite;
+}
+.pip .shadow {
+  transform-origin: 100px 206px;
+  animation: pip-shadow 2.6s ease-in-out infinite;
+}
+.pip .eyes-open {
+  transform-origin: 100px 86px;
+  animation: pip-blink 4.2s linear infinite;
+}
+
+/* ── waving ────────────────────────────────────────────────────────────── */
+@keyframes pip-wave {
+  from {
+    transform: rotate(-150deg);
+  }
+  to {
+    transform: rotate(-110deg);
+  }
+}
+.pip .arm-r {
+  transform-origin: 133px 118px;
+}
+.pip .arm-l {
+  transform-origin: 67px 118px;
+}
+.pip[data-state="waving"] .arm-r {
+  animation: pip-wave 0.36s ease-in-out infinite alternate;
+}
+.pip[data-state="waving"] .mouth-smile {
+  opacity: 0;
+}
+.pip[data-state="waving"] .mouth-open {
+  opacity: 1;
+}
+
+/* ── typing: arms tap alternately, code glyphs drift up ──────────────── */
+@keyframes pip-tap {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+@keyframes pip-tap-r {
+  from {
+    transform: rotate(14deg);
+  }
+  to {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes pip-glyph {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+.pip[data-state="typing"] .arm-l {
+  animation: pip-tap 0.18s ease-in-out infinite alternate;
+}
+.pip[data-state="typing"] .arm-r {
+  animation: pip-tap-r 0.18s ease-in-out infinite alternate;
+  animation-delay: 0.09s;
+}
+.pip[data-state="typing"] .fx-typing .glyph {
+  animation: pip-glyph 1.6s var(--ease-out) infinite;
+  animation-delay: calc(var(--d) * 0.4s);
+}
+.pip[data-state="typing"] .fx-typing {
+  opacity: 1;
+}
+
+/* ── listening: eyes scan, dots pulse ─────────────────────────────────── */
+@keyframes pip-look {
+  0%,
+  20% {
+    transform: translateX(-3px);
+  }
+  50%,
+  70% {
+    transform: translateX(3px);
+  }
+  100% {
+    transform: translateX(-3px);
+  }
+}
+@keyframes pip-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+.pip[data-state="listening"] .pupils {
+  animation: pip-look 2.4s ease-in-out infinite;
+}
+.pip[data-state="listening"] .fx-listening {
+  opacity: 1;
+}
+.pip[data-state="listening"] .fx-listening .dot {
+  animation: pip-dot 1.2s ease-in-out infinite;
+  animation-delay: calc(var(--d) * 0.16s);
+}
+
+/* ── sleeping: tilted, slow breath, closed eyes, rising Zs ───────────── */
+@keyframes pip-breathe {
+  0%,
+  100% {
+    transform: rotate(-7deg) scaleY(1);
+  }
+  50% {
+    transform: rotate(-7deg) scaleY(0.975);
+  }
+}
+@keyframes pip-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -30px) scale(1.1);
+  }
+}
+.pip[data-state="sleeping"] .body {
+  animation: pip-breathe 3.4s ease-in-out infinite;
+}
+.pip[data-state="sleeping"] .eyes-open {
+  opacity: 0;
+  animation: none;
+}
+.pip[data-state="sleeping"] .eyes-sleep,
+.pip[data-state="sleeping"] .mouth-o,
+.pip[data-state="sleeping"] .fx-sleeping {
+  opacity: 1;
+}
+.pip[data-state="sleeping"] .mouth-smile {
+  opacity: 0;
+}
+.pip[data-state="sleeping"] .fx-sleeping .z {
+  animation: pip-z 2.8s ease-out infinite;
+  animation-delay: calc(var(--d) * 0.9s);
+}
+
+/* ── celebrating: anticipation → jump (stretch) → squash on landing ──── */
+@keyframes pip-jump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  14% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  42% {
+    transform: translateY(-30px) scale(0.94, 1.08);
+  }
+  68% {
+    transform: translateY(0) scale(1.07, 0.93);
+  }
+  82% {
+    transform: translateY(0) scale(0.98, 1.02);
+  }
+}
+@keyframes pip-cheer {
+  from {
+    transform: rotate(-150deg);
+  }
+  to {
+    transform: rotate(-125deg);
+  }
+}
+@keyframes pip-cheer-l {
+  from {
+    transform: rotate(150deg);
+  }
+  to {
+    transform: rotate(125deg);
+  }
+}
+@keyframes pip-sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+.pip[data-state="celebrating"] .body {
+  animation: pip-jump 1.15s var(--ease-out) infinite;
+}
+.pip[data-state="celebrating"] .shadow {
+  animation: pip-shadow 1.15s ease-in-out infinite;
+}
+.pip[data-state="celebrating"] .arm-r {
+  animation: pip-cheer 0.3s ease-in-out infinite alternate;
+}
+.pip[data-state="celebrating"] .arm-l {
+  animation: pip-cheer-l 0.3s ease-in-out infinite alternate;
+}
+.pip[data-state="celebrating"] .eyes-open,
+.pip[data-state="celebrating"] .mouth-smile {
+  opacity: 0;
+  animation: none;
+}
+.pip[data-state="celebrating"] .eyes-happy,
+.pip[data-state="celebrating"] .mouth-open,
+.pip[data-state="celebrating"] .fx-celebrating {
+  opacity: 1;
+}
+.pip[data-state="celebrating"] .fx-celebrating .sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pip-sparkle 1.2s ease-in-out infinite;
+  animation-delay: calc(var(--d) * 0.25s);
+}
+
+/* Calm: docked next to data, idle Pip only blinks — no bobbing in your periphery. */
+.pip.calm .body,
+.pip.calm .shadow {
+  animation: none;
+}
+
+/* Companion bubble: grows out of Pip's corner; transitions so rapid clicks retarget. */
+.pip-bubble {
+  transform-origin: 88% 100%;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.pip-bubble[data-open="false"] {
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  pointer-events: none;
+}
+.pip-dock {
+  transition: transform 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pip-dock:hover {
+    transform: translateY(-2px);
+  }
+}
+.pip-dock:active {
+  transform: scale(0.95);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pip-bubble[data-open="false"] {
+    transform: none; /* fade only */
+  }
+  .pip-dock:active {
+    transform: none;
+  }
+}
+
+/* Reduced motion: hold each state's pose, no loops. Expressions still change. */
+@media (prefers-reduced-motion: reduce) {
+  .pip *,
+  .pip {
+    animation: none !important;
+  }
+  .pip[data-state="sleeping"] .body {
+    transform: rotate(-7deg);
+  }
+  .pip[data-state="waving"] .arm-r,
+  .pip[data-state="celebrating"] .arm-r {
+    transform: rotate(-130deg);
+  }
+  .pip[data-state="celebrating"] .arm-l {
+    transform: rotate(130deg);
+  }
+  .pip .fx .glyph,
+  .pip .fx .z,
+  .pip .fx .sparkle,
+  .pip .fx .dot {
+    opacity: 1;
+  }
+}

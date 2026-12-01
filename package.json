@@ -1,0 +1,22 @@
+{
+  "name": "vscode-tracker-monorepo",
+  "private": true,
+  "description": "Coding activity tracker: editor extension + Supabase backend + React dashboard",
+  "workspaces": [
+    "extension",
+    "dashboard"
+  ],
+  "scripts": {
+    "build": "npm run build -w extension && npm run build -w dashboard",
+    "typecheck": "npm run typecheck -w extension && npm run typecheck -w dashboard",
+    "test": "npm test -w extension && npm test -w dashboard",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css,sql}\" --ignore-path .gitignore"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

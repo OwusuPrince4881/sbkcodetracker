@@ -1,0 +1,225 @@
+{
+  "name": "sbk-codetracker",
+  "displayName": "SBK CodeTracker",
+  "description": "Automatic coding-time tracking — projects, languages, edits, commits, debugging, tests, streaks and goals — synced to your own dashboard.",
+  "version": "0.1.0",
+  "publisher": "sbkcodetracker",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OwusuPrince4881/sbkcodetracker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OwusuPrince4881/sbkcodetracker/issues"
+  },
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#111111",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "time tracking",
+    "productivity",
+    "coding time",
+    "metrics",
+    "streaks"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Git commit tracking runs git in the workspace, so it is disabled in Restricted Mode. Time tracking keeps working."
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Git commit tracking is unavailable in virtual workspaces."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeTracker.menu",
+        "title": "Show Menu",
+        "category": "SBK CodeTracker"
+      },
+      {
+        "command": "codeTracker.setApiToken",
+        "title": "Set API Token",
+        "category": "SBK CodeTracker"
+      },
+      {
+        "command": "codeTracker.signOut",
+        "title": "Remove API Token",
+        "category": "SBK CodeTracker"
+      },
+      {
+        "command": "codeTracker.openDashboard",
+        "title": "Open Dashboard",
+        "category": "SBK CodeTracker"
+      },
+      {
+        "command": "codeTracker.syncNow",
+        "title": "Sync Now",
+        "category": "SBK CodeTracker"
+      },
+      {
+        "command": "codeTracker.pause",
+        "title": "Pause Tracking",
+        "category": "SBK CodeTracker"
+      },
+      {
+        "command": "codeTracker.resume",
+        "title": "Resume Tracking",
+        "category": "SBK CodeTracker"
+      },
+      {
+        "command": "codeTracker.showLog",
+        "title": "Show Log",
+        "category": "SBK CodeTracker"
+      }
+    ],
+    "configuration": {
+      "title": "SBK CodeTracker",
+      "properties": {
+        "codeTracker.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Track coding activity in this window."
+        },
+        "codeTracker.apiUrl": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "Ingest endpoint. Leave empty for the hosted service. Set your own `https://<ref>.supabase.co/functions/v1/ingest` to self-host. Only HTTPS (or localhost) is accepted, and workspaces cannot override it."
+        },
+        "codeTracker.dashboardUrl": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Dashboard URL opened by 'SBK CodeTracker: Open Dashboard'. Leave empty for the default."
+        },
+        "codeTracker.privacy.filePaths": {
+          "type": "string",
+          "enum": [
+            "relative",
+            "hashed",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Send file paths relative to the project root.",
+            "Send a one-way hash of the relative path (plus the extension).",
+            "Send no file names at all."
+          ],
+          "default": "relative",
+          "description": "How file names are reported."
+        },
+        "codeTracker.privacy.projectNames": {
+          "type": "string",
+          "enum": [
+            "name",
+            "hashed"
+          ],
+          "default": "name",
+          "description": "Report project folder names, or a one-way hash of them."
+        },
+        "codeTracker.privacy.branchNames": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report git branch names."
+        },
+        "codeTracker.privacy.deviceName": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report this computer's hostname so you can tell devices apart in the dashboard."
+        },
+        "codeTracker.git.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Record your own commits (sha, size, branch). Only commits whose author email matches your git user.email are counted."
+        },
+        "codeTracker.git.commitMessages": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also send the first line of each commit message."
+        },
+        "codeTracker.terminal.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Record terminal command names (e.g. 'npm test'), exit codes and durations. Arguments are never sent. Requires shell integration."
+        },
+        "codeTracker.tasks.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Record task runs (build/test) with exit codes and durations."
+        },
+        "codeTracker.debug.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Record debug sessions."
+        },
+        "codeTracker.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Record error/warning counts per project every few minutes while you are active."
+        },
+        "codeTracker.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/.git/**"
+          ],
+          "description": "Glob patterns of files that are never tracked."
+        },
+        "codeTracker.excludeProjects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Project (folder) names that are never tracked."
+        },
+        "codeTracker.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show today's coding time in the status bar."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "test:integration": "node esbuild.mjs && node esbuild.mjs --tests && vscode-test",
+    "package": "node esbuild.mjs --production && vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.0",
+    "@types/vscode": "~1.93.0",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.6.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "homepage": "https://sbk-codetracker.vercel.app"
+}

@@ -1,0 +1,341 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Theme. Method borrowed from Supabase Studio's token system: every neutral is
+   generated in OKLCH from ONE hue (ours: 255, the brand blue) with almost no
+   chroma, surfaces step up by a fixed lightness, and a single vivid accent
+   carries meaning. Chart slots keep the validated dataviz palette.
+   ────────────────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+  --hue: 255;
+  --bg: oklch(0.975 0.004 var(--hue));
+  --surface-1: oklch(1 0 0);
+  --surface-2: oklch(0.962 0.005 var(--hue));
+  --surface-3: oklch(0.935 0.006 var(--hue));
+  --border: oklch(0.905 0.006 var(--hue));
+  --border-strong: oklch(0.84 0.008 var(--hue));
+  --grid: oklch(0.93 0.004 var(--hue));
+  --text-primary: oklch(0.2 0.01 var(--hue));
+  --text-secondary: oklch(0.45 0.012 var(--hue));
+  --text-tertiary: oklch(0.58 0.01 var(--hue));
+  --accent: #257de0;
+  --accent-ink: #1b64be;
+  --accent-soft: color-mix(in oklch, var(--accent) 12%, transparent);
+  --accent-glow: color-mix(in oklch, var(--accent) 35%, transparent);
+
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-other: #a3a3a3;
+
+  --seq-0: oklch(0.95 0.004 var(--hue));
+  --seq-1: #cce3fd;
+  --seq-2: #9dc8f7;
+  --seq-3: #519ced;
+  --seq-4: #2370cd;
+  --seq-5: #0f4a96;
+
+  --good: #0aac23;
+  --good-ink: #006c10;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+
+  /* Motion tokens (Supabase's enter/move curves map onto these). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-hover: 150ms;
+  --dur-enter: 240ms;
+  --stagger: 40ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: oklch(0.165 0.006 var(--hue));
+    --surface-1: oklch(0.19 0.006 var(--hue));
+    --surface-2: oklch(0.215 0.007 var(--hue));
+    --surface-3: oklch(0.24 0.008 var(--hue));
+    --border: oklch(0.275 0.008 var(--hue));
+    --border-strong: oklch(0.34 0.01 var(--hue));
+    --grid: oklch(0.235 0.006 var(--hue));
+    --text-primary: oklch(0.95 0.004 var(--hue));
+    --text-secondary: oklch(0.76 0.008 var(--hue));
+    --text-tertiary: oklch(0.6 0.008 var(--hue));
+    --accent: #338ced;
+    --accent-ink: #84b9f3;
+
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+    --series-7: #9887ef;
+    --series-other: #6b6b6b;
+
+    --seq-0: oklch(0.23 0.006 var(--hue));
+    --seq-1: #0e3d7e;
+    --seq-2: #1757ac;
+    --seq-3: #2370cd;
+    --seq-4: #338ced;
+    --seq-5: #84b9f3;
+
+    --good-ink: #3fcf55;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-tertiary);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good-ink);
+  --color-critical: var(--critical);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-glow);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ── Entrance: content arrives instead of teleporting (state change, not decoration).
+   Stagger is set per element via --i, never driven from a parent variable. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.enter {
+  animation: enter var(--dur-enter) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* ── Interactive feedback. Hover motion only on real pointers; press is instant-ish. */
+.press {
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: var(--dur-press), var(--dur-hover), var(--dur-hover), var(--dur-hover), var(--dur-hover);
+  transition-timing-function: var(--ease-out), ease, ease, ease, ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.lift {
+  transition-property: border-color, box-shadow, transform;
+  transition-duration: var(--dur-hover);
+  transition-timing-function: ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    border-color: var(--border-strong);
+  }
+}
+
+/* ── Loading states (Supabase pattern): shimmer sweep and an indeterminate line. */
+@keyframes shimmer {
+  from {
+    background-position: -600px 0;
+  }
+  to {
+    background-position: 600px 0;
+  }
+}
+.shimmer {
+  background: linear-gradient(90deg, var(--surface-2) 8%, var(--surface-3) 24%, var(--surface-2) 40%);
+  background-size: 1200px 100%;
+  animation: shimmer 2s linear infinite;
+}
+@keyframes progress-line {
+  from {
+    transform: translateX(-100%) scaleX(0.4);
+  }
+  to {
+    transform: translateX(250%) scaleX(0.4);
+  }
+}
+.progress-line > span {
+  display: block;
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: progress-line 1.4s linear infinite;
+}
+
+/* ── Icon micro-interactions ─────────────────────────────────────────────
+   Hovered tens of times a day → subtle, ≤250 ms, transform-only TRANSITIONS
+   (retarget mid-hover, never restart). Each gesture matches the icon's meaning.
+   Activating a route plays a one-shot pop (state indication). */
+.ico,
+.ico * {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 200ms var(--ease-out);
+}
+.ico-overview .bar {
+  transform-origin: 50% 100%; /* bars grow from the baseline */
+}
+.ico-overview .b2 {
+  transition-delay: 30ms;
+}
+.ico-overview .b3 {
+  transition-delay: 60ms;
+}
+.ico-projects {
+  transform-origin: 15% 90%; /* folder tips from its bottom-left corner */
+}
+.ico-settings {
+  transition-duration: 250ms; /* one gear tooth: 45° lands on an identical pose */
+}
+.logo-pulse {
+  transition: transform 200ms var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.nav-item[aria-current="page"] .ico {
+  color: var(--accent-ink);
+  animation: ico-pop 220ms var(--ease-out);
+}
+@keyframes ico-pop {
+  from {
+    transform: scale(0.72);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Overview: the bars re-rank, like the data just updated. */
+  .nav-item:hover .ico-overview .b1 {
+    transform: scaleY(1.5);
+  }
+  .nav-item:hover .ico-overview .b2 {
+    transform: scaleY(0.62);
+  }
+  .nav-item:hover .ico-overview .b3 {
+    transform: scaleY(1.2);
+  }
+  /* Projects: the folder tips open. */
+  .nav-item:hover .ico-projects {
+    transform: translateY(-1px) rotate(-7deg);
+  }
+  /* Activity: the heartbeat spikes harder. */
+  .nav-item:hover .ico-activity .pulse {
+    transform: scaleY(1.3);
+  }
+  /* Goals: the rings focus on the bullseye. */
+  .nav-item:hover .ico-goals .ring-o {
+    transform: scale(1.1);
+  }
+  .nav-item:hover .ico-goals .ring-i {
+    transform: scale(0.6);
+  }
+  /* Settings: turn one tooth. */
+  .nav-item:hover .ico-settings {
+    transform: rotate(45deg);
+  }
+  /* Search: the magnifier peers in. */
+  .search-btn:hover .ico-search {
+    transform: rotate(-12deg) scale(1.08);
+  }
+  /* Logo: the pulse beats. */
+  .logo:hover .logo-pulse {
+    transform: scaleY(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ico,
+  .ico *,
+  .logo-pulse {
+    transition: none;
+  }
+  .nav-item[aria-current="page"] .ico {
+    animation: none;
+  }
+}
+
+/* Dotted grid for the marketing surfaces. */
+.dot-grid {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Blinking caret: a constant, linear, step motion (it IS a cursor). */
+@keyframes caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret 1.06s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation-name: fade;
+  }
+  .shimmer {
+    animation: none;
+  }
+  .progress-line > span {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+  .caret {
+    animation: none;
+  }
+}

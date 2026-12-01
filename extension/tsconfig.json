@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+    "types": ["node", "vscode", "mocha"],
+    "noEmit": true
+  },
+  "include": ["src", "test", "../supabase/functions/_shared/contract.ts"]
+}
